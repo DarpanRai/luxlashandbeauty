@@ -14,6 +14,7 @@ import OverviewDashboard from "./components/dashboard/OverviewDashboard.jsx";
 import CategoryPage from "./components/customers/CategoryPage.jsx";
 import StaffPage from "./components/staff/StaffPage.jsx";
 import GeneralExpensesPage from "./components/expenses/GeneralExpensesPage.jsx";
+import BroadcastPage from "./components/broadcast/BroadcastPage.jsx";
 import TeamAccountsPage from "./components/team/TeamAccountsPage.jsx";
 import AiAssistantWidget from "./components/assistant/AiAssistantWidget.jsx";
 
@@ -24,6 +25,7 @@ const VIEW_PATHS = {
   staff: "staff",
   expenses: "expenses",
   team: "team",
+  broadcast: "broadcast",
 };
 const PATH_VIEWS = Object.fromEntries(Object.entries(VIEW_PATHS).map(([viewKey, path]) => [path, viewKey]));
 
@@ -96,6 +98,7 @@ export default function App() {
   const [studioExpenses, setStudioExpenses, studioExpensesLoaded, studioExpensesError] = useStorage("studio_general_expenses", []);
   const [staffSalaries, setStaffSalaries, staffSalariesLoaded, staffSalariesError] = useStorage("studio_staff_salaries", []);
   const [staffIncentives, setStaffIncentives, staffIncentivesLoaded, staffIncentivesError] = useStorage("studio_staff_incentives", []);
+  const [broadcastLog, setBroadcastLog, broadcastLogLoaded, broadcastLogError] = useStorage("studio_broadcast_log", []);
   const online = useOnlineStatus();
   const wasOffline = useRef(false);
   const [view, setViewState] = useState(getViewFromLocation);
@@ -144,12 +147,12 @@ export default function App() {
     if (patch.role) setRoleState(patch.role);
   };
 
-  const loaded = customersLoaded && productsLoaded && sellItemsLoaded && servicesLoaded && staffLoaded && studioExpensesLoaded && staffSalariesLoaded && staffIncentivesLoaded;
+  const loaded = customersLoaded && productsLoaded && sellItemsLoaded && servicesLoaded && staffLoaded && studioExpensesLoaded && staffSalariesLoaded && staffIncentivesLoaded && broadcastLogLoaded;
   // Any one of these failing means the app can't show trustworthy data — better to say
   // so plainly than let a section quietly render as "0 customers" when it's really
   // "couldn't load customers". navigator.onLine already ruled out "no internet" by the
   // time this is checked, so this specifically means Supabase itself is unreachable.
-  const storageError = customersError || productsError || sellItemsError || servicesError || staffError || studioExpensesError || staffSalariesError || staffIncentivesError;
+  const storageError = customersError || productsError || sellItemsError || servicesError || staffError || studioExpensesError || staffSalariesError || staffIncentivesError || broadcastLogError;
 
   // If we were offline and just came back, do a full reload rather than trying to
   // patch up whichever fetches failed mid-outage — simpler and more reliable.
@@ -301,6 +304,8 @@ export default function App() {
               <StaffPage staff={staff} setStaff={setStaff} role={role} />
             ) : renderedView === "expenses" ? (
               <GeneralExpensesPage role={role} items={studioExpenses} onItemsChange={setStudioExpenses} staff={staff} staffSalaries={staffSalaries} setStaffSalaries={setStaffSalaries} staffIncentives={staffIncentives} setStaffIncentives={setStaffIncentives} />
+            ) : renderedView === "broadcast" ? (
+              <BroadcastPage customers={customers} log={broadcastLog} setLog={setBroadcastLog} role={role} />
             ) : renderedView === "team" ? (
               <TeamAccountsPage account={account} onOwnAccountUpdated={updateOwnAccount} />
             ) : (
